@@ -76,6 +76,14 @@ namespace Mentalo.Vue
             return SubstitutionSombre && EstUsine(fondBoite, "#FFFFFF");
         }
 
+        /// <summary>Vrai si le TEXTE de cette boîte se lit sur du sombre : la boîte d'usine passée en
+        /// sombre, ou une boîte TRANSPARENTE posée sur le fond bleu nuit (21/12/2026 : son texte
+        /// noir y restait noir).</summary>
+        public static bool TexteSurSombre(string fondBoite)
+        {
+            return SubstitutionSombre && (EstUsine(fondBoite, "#FFFFFF") || EstUsine(fondBoite, "Transparent"));
+        }
+
         public static Color FondBoiteEffectif(string hexa)
         {
             if (BoiteSubstituee(hexa)) return Color.FromRgb(0x22, 0x30, 0x3F);
@@ -93,7 +101,47 @@ namespace Mentalo.Vue
         public static Color TexteEffectif(string hexa, bool boiteSombre)
         {
             if (boiteSombre && (string.IsNullOrEmpty(hexa) || EstUsine(hexa, "#1C1B19"))) return Color.FromRgb(0xE8, 0xEA, 0xED);
-            return CouleurDepuis(hexa, Color.FromRgb(0x1C, 0x1B, 0x19));
+            Color couleur = CouleurDepuis(hexa, Color.FromRgb(0x1C, 0x1B, 0x19));
+            // 21/12/2026 (Rémi) : la boîte passait en sombre, mais un texte d'une AUTRE teinte foncée
+            // (le noir d'un thème de carte, un bleu nuit de la palette) restait foncé — illisible.
+            // Tout texte trop peu contrasté sur la boîte sombre s'éclaircit, sa teinte gardée.
+            return boiteSombre ? LisibleSur(couleur, Color.FromRgb(0x22, 0x30, 0x3F)) : couleur;
+        }
+
+        /// <summary>La couleur telle quelle si elle se lit sur ce fond (contraste d'au moins 4,5),
+        /// sinon tirée vers le clair par crans jusqu'à s'y lire.</summary>
+        public static Color LisibleSur(Color couleur, Color fond)
+        {
+            if (Contraste(couleur, fond) >= 4.5) return couleur;
+            Color clair = Color.FromRgb(0xE8, 0xEA, 0xED);
+            for (int cran = 1; cran <= 10; cran++)
+            {
+                double t = cran / 10.0;
+                Color essai = Color.FromRgb(
+                    (byte)Math.Round(couleur.R + (clair.R - couleur.R) * t),
+                    (byte)Math.Round(couleur.G + (clair.G - couleur.G) * t),
+                    (byte)Math.Round(couleur.B + (clair.B - couleur.B) * t));
+                if (Contraste(essai, fond) >= 4.5) return essai;
+            }
+            return clair;
+        }
+
+        /// <summary>Le rapport de contraste des WCAG (1 à 21) entre deux couleurs.</summary>
+        public static double Contraste(Color a, Color b)
+        {
+            double la = Luminance(a), lb = Luminance(b);
+            return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+        }
+
+        private static double Luminance(Color c)
+        {
+            return 0.2126 * Canal(c.R) + 0.7152 * Canal(c.G) + 0.0722 * Canal(c.B);
+        }
+
+        private static double Canal(byte valeur)
+        {
+            double v = valeur / 255.0;
+            return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
         }
 
         public static string HexaDepuisCouleur(Color couleur)

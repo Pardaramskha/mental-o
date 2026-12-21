@@ -430,7 +430,7 @@ namespace Mentalo.Vue
                 _affichage.IsVisible = aTexte || !image;
                 _affichageApres.IsVisible = image && Modele.SegmentsApres.Count > 0;
             }
-            TexteRiche.ContexteSombre = Palette.BoiteSubstituee(Modele.FondCouleur); // thème sombre de l'hôte sur une boîte d'usine
+            TexteRiche.ContexteSombre = Palette.TexteSurSombre(Modele.FondCouleur); // thème sombre de l'hôte sur une boîte d'usine
             _affichage.Children.Clear();
             foreach (TextBlock bloc in TexteRiche.ConstruireBlocsLignes(Modele.Segments, Modele.Alignement,
                 delegate(int ligne) { SignalerCase(false, ligne); }))
@@ -684,7 +684,7 @@ namespace Mentalo.Vue
             Segment premier = source.Count > 0 ? source[0] : null;
             editeur.FontFamily = TexteRiche.Police(premier != null ? premier.Police : Segment.PoliceDefaut);
             editeur.FontSize = premier != null && premier.Taille > 0 ? premier.Taille : Segment.TailleDefaut;
-            editeur.Foreground = new SolidColorBrush(Palette.TexteEffectif(premier != null ? premier.Couleur : Segment.CouleurDefaut, Palette.BoiteSubstituee(Modele.FondCouleur)));
+            editeur.Foreground = new SolidColorBrush(Palette.TexteEffectif(premier != null ? premier.Couleur : Segment.CouleurDefaut, Palette.TexteSurSombre(Modele.FondCouleur)));
             editeur.TextAlignment = TexteRiche.ConvertirAlignement(Modele.Alignement);
             _synchro = true;
             editeur.Text = segments.Texte;

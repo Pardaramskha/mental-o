@@ -152,7 +152,8 @@ namespace Mentalo.Vue
         {
             run.FontFamily = Police(s.Police);
             run.FontSize = s.Taille > 0 ? s.Taille : Segment.TailleDefaut;
-            run.Foreground = new SolidColorBrush(Palette.TexteEffectif(s.Couleur, ContexteSombre));
+            // Un passage surligné garde son encre : il se lit sur son surlignage, pas sur la boîte.
+            run.Foreground = new SolidColorBrush(Palette.TexteEffectif(s.Couleur, ContexteSombre && string.IsNullOrEmpty(s.Surlignage)));
             run.FontWeight = s.Gras ? FontWeight.Bold : FontWeight.Normal;
             run.FontStyle = s.Italique ? FontStyle.Italic : FontStyle.Normal;
             run.TextDecorations = Decorations(s.Souligne, s.Barre);
